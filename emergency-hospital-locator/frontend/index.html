@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeRoute — Emergency Hospital Resource Locator</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./css/style.css?v=5" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>LifeRoute</h1>
+        <p>Real-Time Emergency Hospital & Resource Locator</p>
+      </div>
+    </div>
+    <div class="status-group"><nav class="main-nav" aria-label="Primary Navigation" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><a href="./home.html" class="btn btn-secondary btn-sm">Home</a><a href="./index.html" class="btn btn-secondary btn-sm">Locator</a><a href="./dashboard.html" class="btn btn-secondary btn-sm">Dashboard</a><a href="./about.html" class="btn btn-secondary btn-sm">About</a><a href="./contact.html" class="btn btn-secondary btn-sm">Contact</a></nav>
+      <span id="ws-status" class="badge badge-muted">WebSocket: Connecting...</span>
+      <button id="locate-btn" type="button" class="btn btn-secondary">Use My GPS</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <form id="filter-form" class="card">
+        <h2>Search & Capacity Filters</h2>
+
+        <div class="grid-2">
+          <label>
+            Latitude
+            <input id="lat" type="number" step="any" value="-1.5177" required />
+          </label>
+          <label>
+            Longitude
+            <input id="lon" type="number" step="any" value="37.2634" required />
+          </label>
+        </div>
+
+        <label>
+          Search Radius: <strong id="radius-label">50 km</strong>
+          <input id="radius-km" type="range" min="1" max="500" step="1" value="100" />
+        </label>
+
+        <div class="grid-2">
+          <label>
+            Min ICU Beds
+            <input id="min-icu" type="number" min="0" value="0" />
+          </label>
+          <label>
+            Min General Beds
+            <input id="min-general" type="number" min="0" value="0" />
+          </label>
+          <label>
+            Min Specialists
+            <input id="min-specialists" type="number" min="0" value="0" />
+          </label>
+          <label>
+            Min Ambulances
+            <input id="min-ambulances" type="number" min="0" value="0" />
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Find Nearby Hospitals</button>
+      </form>
+
+      <div class="results-header">
+        <h2>Nearby Facilities (<span id="result-count">0</span>)</h2>
+        <span id="query-meta" class="muted"></span>
+      </div>
+
+      <div id="hospital-list" class="hospital-list"></div>
+    </aside>
+
+    <section class="map-panel">
+      <div id="map"></div>
+    </section>
+  </main>
+
+  <!-- Quick Resource Update Modal -->
+  <div id="update-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Update Hospital Resources</h3>
+        <button id="close-modal" type="button" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <form id="update-form">
+        <input id="update-hospital-id" type="hidden" />
+        <div class="grid-2">
+          <label>
+            ICU Beds Available
+            <input id="upd-icu" type="number" min="0" required />
+          </label>
+          <label>
+            General Beds Available
+            <input id="upd-general" type="number" min="0" required />
+          </label>
+          <label>
+            Specialists Available
+            <input id="upd-specialists" type="number" min="0" required />
+          </label>
+          <label>
+            Ambulances Available
+            <input id="upd-ambulances" type="number" min="0" required />
+          </label>
+        </div>
+        <label>
+          Specialist Notes
+          <input id="upd-notes" type="text" placeholder="e.g., Trauma surgeon on call" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-modal" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save & Broadcast</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="./js/app.js?v=5"></script>
+</body>
+</html>

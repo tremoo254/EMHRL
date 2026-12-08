@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeRoute — Hospital Admin Portal</title>
+  <link rel="stylesheet" href="./css/style.css?v=5" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>LifeRoute Admin Portal</h1>
+        <p>Authorized Hospital Resource Management</p>
+      </div>
+    </div>
+    <div class="status-group">
+      <a href="./index.html" class="btn btn-secondary">Public Locator</a>
+      <button id="admin-logout-btn" type="button" class="btn btn-secondary hidden">Sign Out</button>
+    </div>
+  </header>
+
+  <main style="max-width:680px;margin:28px auto;padding:0 16px;">
+    <div id="admin-toast" class="toast hidden" role="status" style="margin-bottom:14px;"></div>
+
+    <section id="login-card" class="card">
+      <h2>Hospital Administrator Sign In</h2>
+      <p class="muted" style="margin-bottom:14px;">Sign in with your assigned hospital administrator credentials to update live capacity.</p>
+      <form id="admin-login-form" style="display:flex;flex-direction:column;gap:12px;">
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span>Email Address</span>
+          <input id="admin-email" type="email" required placeholder="admin.knh@liferoute.ke" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span>Password</span>
+          <input id="admin-password" type="password" required placeholder="Enter password" />
+        </label>
+        <button id="admin-login-btn" type="submit" class="btn btn-primary">Sign In to Hospital Portal</button>
+      </form>
+    </section>
+
+    <section id="portal-card" class="card hidden" style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
+        <div>
+          <h2 id="assigned-hospital-name">Assigned Hospital</h2>
+          <p id="assigned-hospital-meta" class="muted"></p>
+        </div>
+        <span id="assigned-hospital-id" class="badge badge-muted"></span>
+      </div>
+
+      <form id="resource-update-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid-2">
+          <label>
+            ICU Beds Available
+            <input id="res-icu" type="number" min="0" required />
+          </label>
+          <label>
+            General Beds Available
+            <input id="res-general" type="number" min="0" required />
+          </label>
+          <label>
+            Specialists Available
+            <input id="res-specialists" type="number" min="0" required />
+          </label>
+          <label>
+            Ambulances Available
+            <input id="res-ambulances" type="number" min="0" required />
+          </label>
+        </div>
+        <label>
+          Specialist Notes
+          <input id="res-notes" type="text" placeholder="e.g., Trauma surgeon & ICU team on duty" />
+        </label>
+        <button id="res-save-btn" type="submit" class="btn btn-primary">Save & Broadcast Resources</button>
+      </form>
+    <hr style="margin:20px 0;border:0;border-top:1px solid rgba(255,255,255,0.12);" /><div id="messages-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;"><div><h3 style="margin:0;">Submitted Messages</h3><p id="messages-meta" class="muted" style="margin:2px 0 0;">Read-only inbox from contact.html</p></div><button id="refresh-messages-btn" type="button" class="btn btn-secondary btn-sm">Refresh Messages</button></div><div id="messages-list" style="display:flex;flex-direction:column;gap:10px;"><p class="muted">Loading messages...</p></div></div>
+    </section>
+  </main>
+
+  <script src="./js/admin.js?v=2"></script>
+</body>
+</html>
