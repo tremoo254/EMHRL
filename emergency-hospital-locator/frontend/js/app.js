@@ -83,6 +83,9 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_M
   maxZoom: 19,
   attribution: "Tiles © Esri",
 }).addTo(map);
+setTimeout(() => map.invalidateSize(), 200);
+window.addEventListener("resize", () => map.invalidateSize());
+
 
 function getFilters() {
   return {
