@@ -1,6 +1,6 @@
-from geoalchemy2 import Geometry
 from datetime import datetime, timezone
 from typing import List, Optional
+from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKTElement
 from geoalchemy2.functions import ST_Distance, ST_DWithin, ST_X, ST_Y
 from sqlalchemy.orm import Session
@@ -9,21 +9,32 @@ from .schemas import HospitalCreate, ResourceUpdate
 
 
 def _point_wkt(latitude: float, longitude: float) -> WKTElement:
-    # WKT uses (longitude latitude) order for SRID 4326
     return WKTElement(f"POINT({longitude} {latitude})", srid=4326)
 
 
+def _compose_notes(facilities: Optional[List[str]], notes: Optional[str]) -> Optional[str]:
+    clean_facilities = [f.strip() for f in (facilities or []) if f and f.strip()]
+    clean_notes = (notes or "").strip()
+    parts = []
+    if clean_facilities:
+        parts.append("Facilities: " + ", ".join(clean_facilities))
+    if clean_notes:
+        parts.append(clean_notes)
+    return " | ".join(parts) if parts else None
+
+
 def create_hospital(db: Session, hospital_in: HospitalCreate) -> Hospital:
+    composed_notes = _compose_notes(hospital_in.facilities, hospital_in.specialist_notes)
     hospital = Hospital(
-        name=hospital_in.name,
-        facility_level=hospital_in.facility_level,
-        address=hospital_in.address,
-        phone=hospital_in.phone,
+        name=hospital_in.name.strip(),
+        facility_level=hospital_in.facility_level.strip(),
+        address=hospital_in.address.strip() if hospital_in.address else None,
+        phone=hospital_in.phone.strip() if hospital_in.phone else None,
         location=_point_wkt(hospital_in.latitude, hospital_in.longitude),
         icu_beds_available=hospital_in.icu_beds_available,
         general_beds_available=hospital_in.general_beds_available,
         specialists_available=hospital_in.specialists_available,
-        specialist_notes=hospital_in.specialist_notes,
+        specialist_notes=composed_notes,
         ambulances_available=hospital_in.ambulances_available,
         last_updated_at=datetime.now(timezone.utc),
     )
@@ -31,6 +42,19 @@ def create_hospital(db: Session, hospital_in: HospitalCreate) -> Hospital:
     db.commit()
     db.refresh(hospital)
     return hospital
+
+
+def list_hospitals(db: Session) -> List[dict]:
+    rows = (
+        db.query(
+            Hospital,
+            ST_Y(Hospital.location.cast(Geometry(geometry_type="POINT", srid=4326))).label("lat"),
+            ST_X(Hospital.location.cast(Geometry(geometry_type="POINT", srid=4326))).label("lon"),
+        )
+        .order_by(Hospital.id.asc())
+        .all()
+    )
+    return [_serialize_hospital(h, lat=lat, lon=lon, distance_m=None) for h, lat, lon in rows]
 
 
 def get_hospital(db: Session, hospital_id: int) -> Optional[dict]:

@@ -12,7 +12,7 @@
       <span class="brand-dot"></span>
       <div>
         <h1>LifeRoute Admin Portal</h1>
-        <p>Authorized Hospital Resource Management</p>
+        <p>Authorized Hospital & System Management</p>
       </div>
     </div>
     <div class="status-group">
@@ -25,18 +25,82 @@
     <div id="admin-toast" class="toast hidden" role="status" style="margin-bottom:14px;"></div>
 
     <section id="login-card" class="card">
-      <h2>Hospital Administrator Sign In</h2>
-      <p class="muted" style="margin-bottom:14px;">Sign in with your assigned hospital administrator credentials to update live capacity.</p>
+      <h2>Administrator Sign In</h2>
+      <p class="muted" style="margin-bottom:14px;">Sign in with your hospital administrator or overall administrator credentials.</p>
       <form id="admin-login-form" style="display:flex;flex-direction:column;gap:12px;">
         <label style="display:flex;flex-direction:column;gap:4px;">
           <span>Email Address</span>
-          <input id="admin-email" type="email" required placeholder="admin.knh@liferoute.ke" />
+          <input id="admin-email" type="email" required placeholder="admin.overall@liferoute.ke" />
         </label>
         <label style="display:flex;flex-direction:column;gap:4px;">
           <span>Password</span>
           <input id="admin-password" type="password" required placeholder="Enter password" />
         </label>
-        <button id="admin-login-btn" type="submit" class="btn btn-primary">Sign In to Hospital Portal</button>
+        <button id="admin-login-btn" type="submit" class="btn btn-primary">Sign In to Portal</button>
+      </form>
+    </section>
+
+    <section id="overall-admin-card" class="card hidden" style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
+        <div>
+          <h2>Overall Admin — Add New Hospital</h2>
+          <p class="muted">Create a hospital with coordinates and facilities saved directly to PostgreSQL.</p>
+        </div>
+        <span class="badge badge-ok">Overall Admin</span>
+      </div>
+
+      <form id="create-hospital-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid-2">
+          <label>
+            Hospital Name
+            <input id="new-hosp-name" type="text" required placeholder="e.g., Kitui County Referral Hospital" />
+          </label>
+          <label>
+            Facility Level
+            <input id="new-hosp-level" type="text" required placeholder="e.g., Level 5" />
+          </label>
+          <label>
+            Address / Location
+            <input id="new-hosp-address" type="text" placeholder="e.g., Kitui Town, Kenya" />
+          </label>
+          <label>
+            Phone Number
+            <input id="new-hosp-phone" type="text" placeholder="e.g., +254700123456" />
+          </label>
+          <label>
+            Latitude
+            <input id="new-hosp-lat" type="number" step="any" min="-90" max="90" required placeholder="e.g., -1.3667" />
+          </label>
+          <label>
+            Longitude
+            <input id="new-hosp-lng" type="number" step="any" min="-180" max="180" required placeholder="e.g., 38.0106" />
+          </label>
+          <label>
+            ICU Beds Available
+            <input id="new-hosp-icu" type="number" min="0" value="0" required />
+          </label>
+          <label>
+            General Beds Available
+            <input id="new-hosp-general" type="number" min="0" value="0" required />
+          </label>
+          <label>
+            Specialists Available
+            <input id="new-hosp-specialists" type="number" min="0" value="0" required />
+          </label>
+          <label>
+            Ambulances Available
+            <input id="new-hosp-ambulances" type="number" min="0" value="0" required />
+          </label>
+        </div>
+        <label>
+          Facilities Offered (comma-separated)
+          <input id="new-hosp-facilities" type="text" placeholder="e.g., ICU, Emergency Trauma, Maternity, CT Scan, Pharmacy" />
+        </label>
+        <label>
+          Specialist / Facility Notes
+          <input id="new-hosp-notes" type="text" placeholder="e.g., 24/7 emergency triage and surgical team" />
+        </label>
+        <button id="create-hospital-btn" type="submit" class="btn btn-primary">Save Hospital to Database</button>
       </form>
     </section>
 
@@ -74,10 +138,22 @@
         </label>
         <button id="res-save-btn" type="submit" class="btn btn-primary">Save & Broadcast Resources</button>
       </form>
-    <hr style="margin:20px 0;border:0;border-top:1px solid rgba(255,255,255,0.12);" /><div id="messages-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;"><div><h3 style="margin:0;">Submitted Messages</h3><p id="messages-meta" class="muted" style="margin:2px 0 0;">Read-only inbox from contact.html</p></div><button id="refresh-messages-btn" type="button" class="btn btn-secondary btn-sm">Refresh Messages</button></div><div id="messages-list" style="display:flex;flex-direction:column;gap:10px;"><p class="muted">Loading messages...</p></div></div>
+      <hr style="margin:20px 0;border:0;border-top:1px solid rgba(255,255,255,0.12);" />
+      <div id="messages-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Submitted Messages</h3>
+            <p id="messages-meta" class="muted" style="margin:2px 0 0;">Read-only inbox from contact.html</p>
+          </div>
+          <button id="refresh-messages-btn" type="button" class="btn btn-secondary btn-sm">Refresh Messages</button>
+        </div>
+        <div id="messages-list" style="display:flex;flex-direction:column;gap:10px;">
+          <p class="muted">Loading messages...</p>
+        </div>
+      </div>
     </section>
   </main>
 
-  <script src="./js/admin.js?v=2"></script>
+  <script src="./js/admin.js?v=3"></script>
 </body>
 </html>

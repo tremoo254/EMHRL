@@ -1,16 +1,24 @@
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from .. import crud, schemas
 from ..database import get_db
+from ..models import User
+from .auth import require_overall_admin
 
 router = APIRouter(prefix="/api/hospitals", tags=["hospitals"])
+
+
+@router.get("", response_model=List[schemas.HospitalResponse])
+def list_all_hospitals(db: Session = Depends(get_db)):
+    return crud.list_hospitals(db)
 
 
 @router.post("", response_model=schemas.HospitalResponse, status_code=201)
 def create_hospital(
     hospital_in: schemas.HospitalCreate,
     db: Session = Depends(get_db),
+    _admin: User = Depends(require_overall_admin),
 ):
     created = crud.create_hospital(db, hospital_in)
     serialized = crud.get_hospital(db, created.id)

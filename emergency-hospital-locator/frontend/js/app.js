@@ -29,7 +29,6 @@ const els = {
   hospitalList: document.getElementById("hospital-list"),
 };
 
-// Toast banner and "Fit Map" button
 const toastEl = document.createElement("div");
 toastEl.className = "toast hidden";
 toastEl.setAttribute("role", "status");
@@ -85,7 +84,6 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_M
 }).addTo(map);
 setTimeout(() => map.invalidateSize(), 200);
 window.addEventListener("resize", () => map.invalidateSize());
-
 
 function getFilters() {
   return {
@@ -155,8 +153,10 @@ function renderMapMarkers(hospitals) {
     })
       .bindPopup(
         `<strong>${escapeHtml(h.name)}</strong> (${escapeHtml(h.facility_level || "Facility")})<br/>` +
+          `Coords: ${Number(h.latitude).toFixed(4)}, ${Number(h.longitude).toFixed(4)}<br/>` +
           `Distance: <strong>${Number(h.distance_km).toFixed(2)} km</strong><br/>` +
           `ICU: ${h.icu_beds_available} | General: ${h.general_beds_available} | Ambulances: ${h.ambulances_available}<br/>` +
+          `${h.specialist_notes ? `Facilities/Notes: ${escapeHtml(h.specialist_notes)}<br/>` : ""}` +
           `Phone: ${escapeHtml(h.phone || "N/A")}`
       )
       .on("click", () => focusHospital(h.id, false))
@@ -186,6 +186,7 @@ function renderHospitalList(hospitals) {
     card.dataset.id = h.id;
 
     const updatedLabel = formatRelativeTime(h.last_updated_at);
+    const coordsText = `${Number(h.latitude).toFixed(4)}, ${Number(h.longitude).toFixed(4)}`;
     const directionsUrl = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${encodeURIComponent(
       `${els.lat.value},${els.lon.value};${h.latitude},${h.longitude}`
     )}`;
@@ -196,7 +197,7 @@ function renderHospitalList(hospitals) {
         <h3 class="hospital-name">${escapeHtml(h.name)}</h3>
         <span class="distance-pill">${Number(h.distance_km).toFixed(1)} km</span>
       </div>
-      <div class="hospital-sub">${escapeHtml(h.facility_level || "")}${h.address ? ` • ${escapeHtml(h.address)}` : ""}</div>
+      <div class="hospital-sub">${escapeHtml(h.facility_level || "")}${h.address ? ` • ${escapeHtml(h.address)}` : ""} • <span>${escapeHtml(coordsText)}</span></div>
       <div class="metrics">
         <div class="${metricClass(h.icu_beds_available)}"><strong>${h.icu_beds_available}</strong><span>ICU Beds</span></div>
         <div class="${metricClass(h.general_beds_available)}"><strong>${h.general_beds_available}</strong><span>Gen Beds</span></div>
@@ -272,7 +273,7 @@ async function fetchNearbyHospitals({ silent = false, fitAfter = false } = {}) {
     renderHospitalList(data);
     if (fitAfter) fitMapToResults();
   } catch (err) {
-    showToast(`Could not load hospitals (${err.message}). Check backend on :8001.`, "error");
+    showToast(`Could not load hospitals (${err.message}).`, "error");
   } finally {
     if (els.submitBtn) {
       els.submitBtn.disabled = false;
