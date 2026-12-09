@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8001";
+const API_BASE = "https://emhrl.onrender.com";
 const SESSION_KEY = "liferoute_portal_session";
 
 const els = {

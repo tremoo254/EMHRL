@@ -1,5 +1,5 @@
-const API_BASE = "http://localhost:8001";
-const WS_BASE = "ws://localhost:8001";
+const API_BASE = "https://emhrl.onrender.com";
+const WS_BASE = "wss://emhrl.onrender.com";
 
 const state = {
   hospitals: [],

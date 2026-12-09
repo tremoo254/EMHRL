@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8001";
+const API_BASE = "https://emhrl.onrender.com";
 
 const form = document.getElementById("message-form");
 const statusBox = document.getElementById("contact-status");
