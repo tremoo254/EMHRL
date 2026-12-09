@@ -79,9 +79,9 @@ function formatRelativeTime(isoString) {
 }
 
 const map = L.map("map").setView([parseFloat(els.lat.value), parseFloat(els.lon.value)], 11);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
   maxZoom: 19,
-  attribution: "© OpenStreetMap contributors",
+  attribution: "Tiles © Esri",
 }).addTo(map);
 
 function getFilters() {
