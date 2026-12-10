@@ -44,17 +44,18 @@ let toastTimer = null;
 
 function esc(v) {
   return String(v ?? "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function showToast(msg, type = "info") {
   clearTimeout(toastTimer);
   els.toast.textContent = msg;
   els.toast.className = `toast toast-${type}`;
-  toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 4000);
+  toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 5000);
 }
 
 function getSession() {
@@ -72,14 +73,21 @@ function setSession(data) {
   } else {
     sessionStorage.removeItem(SESSION_KEY);
   }
-  syncView();
+}
+
+function getTargetHospitalId(session) {
+  if (!session) return null;
+  if (session.hospital_id != null) return Number(session.hospital_id);
+  if (session.role === "overall_admin") return 1;
+  return null;
 }
 
 async function loadAssignedHospital() {
   const session = getSession();
-  if (!session || !session.access_token || session.hospital_id == null) return;
-  const res = await fetch(`${API_BASE}/api/hospitals/${session.hospital_id}`);
-  if (!res.ok) throw new Error(`Could not load hospital #${session.hospital_id} (HTTP ${res.status})`);
+  const targetId = getTargetHospitalId(session);
+  if (!session || !session.access_token || targetId == null) return;
+  const res = await fetch(`${API_BASE}/api/hospitals/${targetId}`);
+  if (!res.ok) throw new Error(`Could not load hospital #${targetId} (HTTP ${res.status})`);
   const h = await res.json();
   els.hospitalName.textContent = h.name;
   els.hospitalMeta.textContent = `${h.facility_level || "Facility"}${h.address ? ` • ${h.address}` : ""}`;
@@ -101,7 +109,11 @@ async function loadSubmittedMessages() {
     });
     const data = await res.json().catch(() => ([]));
     if (!res.ok) {
-      if (res.status === 401) { setSession(null); return; }
+      if (res.status === 401) {
+        setSession(null);
+        await syncView();
+        return;
+      }
       throw new Error(data.detail || `HTTP ${res.status}`);
     }
     els.messagesMeta.textContent = `${data.length} message(s) • Read-only view`;
@@ -122,16 +134,17 @@ async function loadSubmittedMessages() {
 
 async function syncView() {
   const session = getSession();
-  const isHospitalAdmin = Boolean(session && session.access_token && session.role === "hospital_admin" && session.hospital_id != null);
   const isOverallAdmin = Boolean(session && session.access_token && session.role === "overall_admin");
+  const isHospitalAdmin = Boolean(session && session.access_token && session.role === "hospital_admin" && session.hospital_id != null);
+  const canUpdateResources = isHospitalAdmin || isOverallAdmin;
   const loggedIn = isHospitalAdmin || isOverallAdmin;
 
   els.loginCard.classList.toggle("hidden", loggedIn);
   els.overallAdminCard.classList.toggle("hidden", !isOverallAdmin);
-  els.portalCard.classList.toggle("hidden", !isHospitalAdmin);
+  els.portalCard.classList.toggle("hidden", !canUpdateResources);
   els.logoutBtn.classList.toggle("hidden", !loggedIn);
 
-  if (isHospitalAdmin) {
+  if (canUpdateResources) {
     try { await loadAssignedHospital(); } catch (err) { showToast(err.message, "error"); }
     await loadSubmittedMessages();
   } else {
@@ -163,12 +176,13 @@ els.loginForm.addEventListener("submit", async (e) => {
         email: username,
       });
       els.passwordInput.value = "";
-      showToast("Signed in as Overall Admin.", "success");
+      await syncView();
+      showToast("Login successful — signed in as Overall Admin.", "success");
       return;
     }
 
     if (data.role !== "hospital_admin" || data.hospital_id == null) {
-      throw new Error("Unauthorized administrator role.");
+      throw new Error("Unauthorized administrator role or missing hospital assignment.");
     }
 
     setSession({
@@ -178,7 +192,8 @@ els.loginForm.addEventListener("submit", async (e) => {
       email: username,
     });
     els.passwordInput.value = "";
-    showToast(`Signed in for Hospital #${data.hospital_id}.`, "success");
+    await syncView();
+    showToast(`Login successful — signed in for Hospital #${data.hospital_id}.`, "success");
   } catch (err) {
     showToast(`Sign in failed: ${err.message}`, "error");
   } finally {
@@ -228,7 +243,10 @@ els.createHospitalForm.addEventListener("submit", async (e) => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      if (res.status === 401) setSession(null);
+      if (res.status === 401) {
+        setSession(null);
+        await syncView();
+      }
       throw new Error(data.detail || `HTTP ${res.status}`);
     }
     els.createHospitalForm.reset();
@@ -244,7 +262,8 @@ els.createHospitalForm.addEventListener("submit", async (e) => {
 els.updateForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const session = getSession();
-  if (!session || !session.access_token || session.hospital_id == null) {
+  const targetId = getTargetHospitalId(session);
+  if (!session || !session.access_token || targetId == null) {
     showToast("Please sign in first.", "error");
     return;
   }
@@ -258,7 +277,7 @@ els.updateForm.addEventListener("submit", async (e) => {
   els.saveBtn.disabled = true;
   els.saveBtn.textContent = "Saving...";
   try {
-    const res = await fetch(`${API_BASE}/api/hospitals/${session.hospital_id}/resources`, {
+    const res = await fetch(`${API_BASE}/api/hospitals/${targetId}/resources`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -268,11 +287,14 @@ els.updateForm.addEventListener("submit", async (e) => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      if (res.status === 401) setSession(null);
+      if (res.status === 401) {
+        setSession(null);
+        await syncView();
+      }
       throw new Error(data.detail || `HTTP ${res.status}`);
     }
     await loadAssignedHospital();
-    showToast("Hospital resources updated and broadcast live.", "success");
+    showToast("Login & update successful — hospital resources updated and broadcast live.", "success");
   } catch (err) {
     showToast(`Update failed: ${err.message}`, "error");
   } finally {
@@ -283,8 +305,9 @@ els.updateForm.addEventListener("submit", async (e) => {
 
 els.refreshMessagesBtn.addEventListener("click", loadSubmittedMessages);
 
-els.logoutBtn.addEventListener("click", () => {
+els.logoutBtn.addEventListener("click", async () => {
   setSession(null);
+  await syncView();
   showToast("Signed out.", "info");
 });
 
