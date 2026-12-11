@@ -10,7 +10,7 @@ const els = {
   totalHospitals: byId("stat-hospitals"), totalIcu: byId("stat-icu"), totalGeneral: byId("stat-general"),
   totalSpecialists: byId("stat-specialists"), totalAmbulances: byId("stat-ambulances"), tableBody: byId("dash-table-body"),
 };
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]));
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function renderSummary(hospitals) {
   const s = hospitals.reduce((a, h) => {
     a.icu += Number(h.icu_beds_available ?? 0); a.gen += Number(h.general_beds_available ?? 0);
